@@ -6,5 +6,20 @@ services:
       - "8000"
     volumes:
       - selfie-data:/data
+    labels:
+      - traefik.enable=true
+      - traefik.http.middlewares.selfies-stripprefix.stripprefix.prefixes=/selfies
+      - traefik.http.middlewares.selfies-redir.redirectscheme.scheme=https
+      - traefik.http.routers.http-selfies.entryPoints=http
+      - traefik.http.routers.http-selfies.rule=Host(`ariful.co.uk`) && PathPrefix(`/selfies`)
+      - traefik.http.routers.http-selfies.middlewares=selfies-redir
+      - traefik.http.routers.https-selfies.entryPoints=https
+      - traefik.http.routers.https-selfies.rule=Host(`ariful.co.uk`) && PathPrefix(`/selfies`)
+      - traefik.http.routers.https-selfies.middlewares=selfies-stripprefix
+      - traefik.http.routers.https-selfies.tls=true
+      - traefik.http.routers.https-selfies.tls.certresolver=letsencrypt
+      - traefik.http.services.selfies-svc.loadbalancer.server.port=8000
+      - traefik.http.routers.http-selfies.service=selfies-svc
+      - traefik.http.routers.https-selfies.service=selfies-svc
 volumes:
   selfie-data:
