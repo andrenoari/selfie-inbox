@@ -1,7 +1,10 @@
-import json, os, re, time
+import hashlib, json, os, re, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-TOKEN = "641a838ce6eb31690f0010cdf0609d9f"
+TOKEN_HASH = "%s"
+
+def authed(q):
+    return hashlib.sha256(q.get("k", "").encode()).hexdigest() == TOKEN_HASH
 DATA = "/data"
 NAME_RE = re.compile(r"^gift\d+_\d+\.jpg$")
 
@@ -27,7 +30,7 @@ class H(BaseHTTPRequestHandler):
             return self._json({"epoch_ms": int(time.time() * 1000)})
         if p == "/health":
             return self._json({"ok": True})
-        if q.get("k") != TOKEN:
+        if not authed(q):
             return self._json({"err": "denied"}, 403)
         if p == "/list":
             items = []
@@ -49,10 +52,22 @@ class H(BaseHTTPRequestHandler):
                 return
             return self._json({"err": "not found"}, 404)
         self._json({"err": "no"}, 404)
+    def do_DELETE(self):
+        p = self.path.split("?")[0]; q = self._qs()
+        if not authed(q): return self._json({"err": "denied"}, 403)
+        m = re.match(r"^/f/([\\w.]+)$", p)
+        if m and NAME_RE.match(m.group(1)):
+            f = os.path.join(DATA, m.group(1))
+            if os.path.exists(f):
+                os.remove(f)
+                return self._json({"ok": True, "removed": m.group(1)})
+            return self._json({"err": "not found"}, 404)
+        self._json({"err": "no"}, 404)
+
     def do_POST(self):
         p = self.path.split("?")[0]; q = self._qs()
         if p != "/upload": return self._json({"err": "no"}, 404)
-        if q.get("k") != TOKEN: return self._json({"err": "denied"}, 403)
+        if not authed(q): return self._json({"err": "denied"}, 403)
         n = int(self.headers.get("Content-Length", 0))
         if n <= 0 or n > 10_000_000: return self._json({"err": "bad size"}, 400)
         body = self.rfile.read(n)
