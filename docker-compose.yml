@@ -6,6 +6,8 @@ services:
       - "8000"
     volumes:
       - selfie-data:/data
+    networks:
+      - coolify
     labels:
       - traefik.enable=true
       - traefik.http.middlewares.selfies-stripprefix.stripprefix.prefixes=/selfies
@@ -23,3 +25,7 @@ services:
       - traefik.http.routers.https-selfies.service=selfies-svc
 volumes:
   selfie-data:
+
+networks:
+  coolify:
+    external: true
