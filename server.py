@@ -1,7 +1,7 @@
 import hashlib, json, os, re, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-TOKEN_HASH = "%s"
+TOKEN_HASH = "8048107eb6e7afdda631b61531f380a4586212350f99e50fd97571aee830e243"
 
 def authed(q):
     return hashlib.sha256(q.get("k", "").encode()).hexdigest() == TOKEN_HASH
