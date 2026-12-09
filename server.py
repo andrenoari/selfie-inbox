@@ -65,8 +65,8 @@ class H(BaseHTTPRequestHandler):
                 n = it["name"]
                 t = datetime.fromtimestamp(it["epoch_ms"] / 1000, IST)
                 cards += (
-                    '<a class="c" href="/f/%s?k=%s" target="_blank">'
-                    '<img loading="lazy" src="/f/%s?k=%s" alt="selfie">'
+                    '<a class="c" href="f/%s?k=%s" target="_blank">'
+                    '<img loading="lazy" src="f/%s?k=%s" alt="selfie">'
                     '<span>gift %s &middot; %s &middot; %.0f KB</span></a>'
                     % (n, q.get("k", ""), n, q.get("k", ""), n[4:6].lstrip("0") or "0",
                        t.strftime("%d %b %I:%M %p"), it["size"] / 1024)
