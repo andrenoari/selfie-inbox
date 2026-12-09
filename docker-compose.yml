@@ -1,0 +1,10 @@
+services:
+  inbox:
+    build: .
+    restart: unless-stopped
+    expose:
+      - "8000"
+    volumes:
+      - selfie-data:/data
+volumes:
+  selfie-data:
